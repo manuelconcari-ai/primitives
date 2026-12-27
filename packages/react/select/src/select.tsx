@@ -1005,6 +1005,12 @@ const SelectContentImpl = /* @__PURE__ */ React.forwardRef<
     const SelectPosition =
       position === Position.Popper ? SelectPopperPosition : SelectItemAlignedPosition;
 
+    const triggerLabelProps = React.useMemo(
+      () => getLabelProps(context.trigger),
+      [context.trigger],
+    );
+    const hasOwnLabel = contentProps['aria-label'] || contentProps['aria-labelledby'];
+
     // Silently ignore props that are not supported by `SelectItemAlignedPosition`
     const popperContentProps =
       SelectPosition === SelectPopperPosition
@@ -1069,6 +1075,7 @@ const SelectContentImpl = /* @__PURE__ */ React.forwardRef<
                 <SelectPosition
                   role="listbox"
                   id={context.contentId}
+                  {...(hasOwnLabel ? undefined : triggerLabelProps)}
                   data-state={context.open ? 'open' : 'closed'}
                   dir={context.dir}
                   onContextMenu={(event) => event.preventDefault()}
@@ -2270,6 +2277,38 @@ function findNextItem<T extends { textValue: string }>(
     item.textValue.toLowerCase().startsWith(normalizedSearch.toLowerCase()),
   );
   return nextItem !== currentItem ? nextItem : undefined;
+}
+
+/**
+ * Returns the props that give the listbox the same name as the trigger.
+ *
+ * `aria-labelledby` can't reference the trigger itself. A combobox that labels another element
+ * contributes its value rather than its name, so the listbox would be named after the selected item.
+ *
+ * See https://www.w3.org/TR/accname-1.2/#comp_embedded_control
+ */
+function getLabelProps(
+  trigger: SelectTriggerElement | null,
+): Pick<PrimitiveDivProps, 'aria-label' | 'aria-labelledby'> {
+  // `labels` is missing when `asChild` renders an element that can't be labelled.
+  const labelText = Array.from(trigger?.labels ?? [], getLabelText).join(' ');
+  return {
+    'aria-label': trigger?.getAttribute('aria-label') || labelText || undefined,
+    'aria-labelledby': trigger?.getAttribute('aria-labelledby') || undefined,
+  };
+}
+
+/**
+ * Returns the text of a label without the value and the items, because a label can wrap the select.
+ */
+function getLabelText(label: HTMLLabelElement): string {
+  const clone = label.cloneNode(true) as HTMLLabelElement;
+  clone
+    .querySelectorAll('[role="combobox"], [role="listbox"], [aria-hidden="true"]')
+    .forEach((element) => {
+      element.remove();
+    });
+  return clone.textContent?.replace(/\s+/g, ' ').trim() ?? '';
 }
 
 function getCSSZoom(element: HTMLElement): number {

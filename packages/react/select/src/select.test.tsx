@@ -80,6 +80,150 @@ describe('aria-controls', () => {
   });
 });
 
+describe('the accessible name of the listbox', () => {
+  afterEach(cleanup);
+
+  it('should be the `aria-label` of the trigger', async () => {
+    render(
+      <Select.Root defaultOpen defaultValue="apple">
+        <Select.Trigger aria-label="Fruit">
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Content>
+            <Select.Viewport>
+              <Select.Item value="apple">
+                <Select.ItemText>Apple</Select.ItemText>
+              </Select.Item>
+            </Select.Viewport>
+          </Select.Content>
+        </Select.Portal>
+      </Select.Root>,
+    );
+
+    expect(await screen.findByRole('listbox')).toHaveAccessibleName('Fruit');
+  });
+
+  it('should come from the `aria-labelledby` of the trigger', async () => {
+    render(
+      <>
+        <span id="fruit">Fruit</span>
+        <Select.Root defaultOpen defaultValue="apple">
+          <Select.Trigger aria-labelledby="fruit">
+            <Select.Value />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Content>
+              <Select.Viewport>
+                <Select.Item value="apple">
+                  <Select.ItemText>Apple</Select.ItemText>
+                </Select.Item>
+              </Select.Viewport>
+            </Select.Content>
+          </Select.Portal>
+        </Select.Root>
+      </>,
+    );
+
+    expect(await screen.findByRole('listbox')).toHaveAccessibleName('Fruit');
+  });
+
+  it('should be the `aria-label` when the `aria-labelledby` references nothing', async () => {
+    render(
+      <Select.Root defaultOpen defaultValue="apple">
+        <Select.Trigger aria-label="Fruit" aria-labelledby="missing">
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Content>
+            <Select.Viewport>
+              <Select.Item value="apple">
+                <Select.ItemText>Apple</Select.ItemText>
+              </Select.Item>
+            </Select.Viewport>
+          </Select.Content>
+        </Select.Portal>
+      </Select.Root>,
+    );
+
+    expect(await screen.findByRole('listbox')).toHaveAccessibleName('Fruit');
+  });
+
+  it('should come from the label of the trigger', async () => {
+    render(
+      <>
+        <label htmlFor="fruit">
+          Fruit <span aria-hidden="true">*</span>
+        </label>
+        <Select.Root defaultOpen defaultValue="apple">
+          <Select.Trigger id="fruit">
+            <Select.Value />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Content>
+              <Select.Viewport>
+                <Select.Item value="apple">
+                  <Select.ItemText>Apple</Select.ItemText>
+                </Select.Item>
+              </Select.Viewport>
+            </Select.Content>
+          </Select.Portal>
+        </Select.Root>
+      </>,
+    );
+
+    expect(await screen.findByRole('listbox')).toHaveAccessibleName('Fruit');
+  });
+
+  it('should not include the value or the items when the label wraps the select', async () => {
+    render(
+      <form>
+        <label htmlFor="fruit">
+          Fruit
+          <Select.Root defaultOpen defaultValue="apple" name="fruit">
+            <Select.Trigger id="fruit">
+              <Select.Value />
+            </Select.Trigger>
+            <Select.Content>
+              <Select.Viewport>
+                <Select.Item value="apple">
+                  <Select.ItemText>Apple</Select.ItemText>
+                </Select.Item>
+              </Select.Viewport>
+            </Select.Content>
+          </Select.Root>
+        </label>
+      </form>,
+    );
+
+    expect(await screen.findByRole('listbox')).toHaveAccessibleName('Fruit');
+  });
+
+  it('should be the one given to the content', async () => {
+    render(
+      <>
+        <span id="fruit">Fruit</span>
+        <Select.Root defaultOpen defaultValue="apple">
+          <Select.Trigger aria-labelledby="fruit">
+            <Select.Value />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Content aria-label="Available fruit">
+              <Select.Viewport>
+                <Select.Item value="apple">
+                  <Select.ItemText>Apple</Select.ItemText>
+                </Select.Item>
+              </Select.Viewport>
+            </Select.Content>
+          </Select.Portal>
+        </Select.Root>
+      </>,
+    );
+
+    expect(await screen.findByRole('listbox')).toHaveAccessibleName('Available fruit');
+  });
+});
+
 describe('given a closed Select with popper positioning', () => {
   afterEach(cleanup);
 

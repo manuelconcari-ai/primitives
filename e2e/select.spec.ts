@@ -136,7 +136,7 @@ test.describe('Select', () => {
 
   test.describe('given an open select whose value changes externally', () => {
     test('keeps the positioned content stable', async ({ page }) => {
-      const colorTrigger = page.getByLabel(/choose an open color/);
+      const colorTrigger = page.getByLabel(/choose an open color/).first();
       await colorTrigger.click();
       const listbox = page.getByRole('listbox');
       const before = await listbox.evaluate((el) => {
